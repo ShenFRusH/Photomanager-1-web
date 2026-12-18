@@ -23,7 +23,7 @@ export const SCOPES = [
 ];
 
 const REQUIRED_DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive';
-const IFRAME_SRC = '/photostudio.html?v=20261218-1';
+const IFRAME_SRC = '/photostudio.html?v=20261218-3';
 
 interface GisTokenResponse {
   access_token?: string;

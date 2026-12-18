@@ -851,16 +851,16 @@ textarea{min-height:80px;resize:vertical}
     <div class="bk-sec">
       <h4>Как создать хранилище за 2 минуты</h4>
       <ol class="gh-steps">
-        <li>Создайте <b>новый закрытый (Private)</b> репозиторий на <code>github.com/new</code>, например <code>photostudio-backup</code> (обязательно выберите <b>Private</b>!).</li>
+        <li>Создайте <b>новый закрытый (Private)</b> репозиторий на <code>github.com/new</code>, например <code>Photomanager-data</code> (обязательно выберите <b>Private</b>!).</li>
         <li>Откройте <code>github.com/settings/personal-access-tokens/new</code> (раздел Fine-grained tokens).</li>
-        <li>В <b>Repository access</b> выберите <code>Only select repositories</code> → ваш закрытый репозиторий <code>photostudio-backup</code>.</li>
+        <li>В <b>Repository access</b> выберите <code>Only select repositories</code> → ваш закрытый репозиторий <code>Photomanager-data</code>.</li>
         <li>В <b>Permissions → Repository permissions → Contents</b> выберите <code>Read and write</code>, нажмите <b>Generate token</b> и вставьте ключ ниже.</li>
       </ol>
     </div>
     <label for="gh-owner">Логин GitHub</label>
-    <input id="gh-owner" required maxlength="80" autocomplete="off" placeholder="ShenFRush">
-    <label for="gh-repo">Закрытый репозиторий (Private)</label>
-    <input id="gh-repo" required maxlength="100" autocomplete="off" placeholder="photostudio-backup">
+    <input id="gh-owner" required maxlength="80" autocomplete="off" placeholder="ShenFRusH">
+    <label for="gh-repo">Закрытый репозиторий (или ссылка)</label>
+    <input id="gh-repo" required maxlength="200" autocomplete="off" placeholder="Photomanager-data">
     <label for="gh-token">Ключ доступа (Fine-grained token)</label>
     <input id="gh-token" type="password" autocomplete="off" placeholder="github_pat_...">
     <p class="gh-hint">Ключ хранится только в памяти этого браузера на вашем устройстве. Приложение проверяет перед отправкой, что репозиторий действительно Private.</p>
@@ -1050,8 +1050,8 @@ textarea{min-height:80px;resize:vertical}
   let delKind = 's';
   let leadEditId = null;
   let leadFrom = null;
-  const openIds = {};
-  const openState = {};
+  let openIds = {};
+  let openState = {};
 
   const fdate = s => s.split('-').length < 3 ? s : parseDate(s).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' }).replace(/\s*г\.$/, '');
   const fCalShort = s => {
@@ -1763,6 +1763,7 @@ textarea{min-height:80px;resize:vertical}
       }
       openIds = {};
       openState = {};
+      statusFilter = 'all';
       writeStore(KEY, items);
       writeStore(LKEY, leads);
       render();
@@ -1792,7 +1793,7 @@ textarea{min-height:80px;resize:vertical}
   let ghCfg = readStore(
     GHKEY,
     c => c && typeof c.owner === 'string' && typeof c.repo === 'string',
-    () => ({ owner: 'ShenFRush', repo: 'photostudio-backup' })
+    () => ({ owner: 'ShenFRusH', repo: 'Photomanager-data' })
   );
   let ghToken = (() => { try { return localStorage.getItem(GHTOKENKEY) || ''; } catch { return ''; } })();
   let ghPass = '';
@@ -1834,8 +1835,8 @@ textarea{min-height:80px;resize:vertical}
 
   const openGhModal = () => {
     setTopMenu(false);
-    el.ghOwner.value = ghCfg.owner || 'ShenFRush';
-    el.ghRepo.value = ghCfg.repo || 'photostudio-backup';
+    el.ghOwner.value = ghCfg.owner || 'ShenFRusH';
+    el.ghRepo.value = ghCfg.repo || 'Photomanager-data';
     el.ghToken.value = ghToken || '';
     el.ghPass.value = ghPass || '';
     el.ghDisconnect.classList.toggle('hide', !ghToken);
@@ -1938,10 +1939,33 @@ textarea{min-height:80px;resize:vertical}
     }
   };
 
+  const parseGhTarget = (ownerRaw, repoRaw) => {
+    let owner = String(ownerRaw || '').trim().replace(/^@/, '');
+    let repo = String(repoRaw || '').trim();
+    const urlMatch = repo.match(/github\.com\/([^\/\s?#]+)\/([^\/\s?#]+)/i);
+    if (urlMatch) {
+      owner = urlMatch[1];
+      repo = urlMatch[2];
+    } else if (repo.includes('/')) {
+      const parts = repo.split('/').map(s => s.trim()).filter(Boolean);
+      if (parts.length >= 2) {
+        owner = parts[0];
+        repo = parts[1];
+      }
+    }
+    repo = repo.replace(/\.git$/i, '');
+    return { owner, repo };
+  };
+
   const verifyPrivateRepo = async (owner, repo, token) => {
     const info = await ghRequest(`/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}`, { token });
     if (!info || info.private !== true) {
       const err = new Error(`Репозиторий ${owner}/${repo} публичный! Для защиты данных выберите или создайте закрытый (Private) репозиторий.`);
+      err.isPublicRepo = true;
+      throw err;
+    }
+    if (info.permissions && info.permissions.push === false) {
+      const err = new Error('У ключа нет права записи. В настройках токена выберите Contents: Read and write.');
       err.isPublicRepo = true;
       throw err;
     }
@@ -2119,6 +2143,7 @@ textarea{min-height:80px;resize:vertical}
           }
           openIds = {};
           openState = {};
+          statusFilter = 'all';
           writeStore(KEY, items);
           writeStore(LKEY, leads);
           render();
@@ -2821,6 +2846,7 @@ textarea{min-height:80px;resize:vertical}
           }
           openIds = {};
           openState = {};
+          statusFilter = 'all';
           writeStore(KEY, items);
           writeStore(LKEY, leads);
           render();
@@ -3523,19 +3549,47 @@ textarea{min-height:80px;resize:vertical}
   });
   el.ghForm.addEventListener('submit', async e => {
     e.preventDefault();
-    const owner = el.ghOwner.value.trim();
-    const repo = el.ghRepo.value.trim();
+    let { owner, repo } = parseGhTarget(el.ghOwner.value, el.ghRepo.value);
     const token = el.ghToken.value.trim();
     const pass = el.ghPass.value;
     if (!owner || !repo || !token) {
       showGhFormMsg('Заполните логин, название закрытого репозитория и ключ доступа', false);
       return;
     }
+    el.ghOwner.value = owner;
+    el.ghRepo.value = repo;
     el.ghSave.disabled = true;
     showGhFormMsg('Проверка закрытого репозитория…');
     try {
-      await verifyPrivateRepo(owner, repo, token);
-      ghCfg = { owner, repo, encrypted: Boolean(pass) };
+      let info;
+      try {
+        info = await verifyPrivateRepo(owner, repo, token);
+      } catch (err) {
+        if (err.status !== 404) throw err;
+        let privs = [];
+        try {
+          const allRepos = await ghRequest('/user/repos?visibility=private&per_page=20', { token });
+          if (Array.isArray(allRepos)) privs = allRepos.filter(r => r && r.private === true);
+        } catch {}
+        if (privs.length === 1) {
+          const found = privs[0];
+          owner = found.owner?.login || owner;
+          repo = found.name || repo;
+          el.ghOwner.value = owner;
+          el.ghRepo.value = repo;
+          info = await verifyPrivateRepo(owner, repo, token);
+        } else if (privs.length > 1) {
+          const names = privs.slice(0, 5).map(r => `${r.owner?.login || owner}/${r.name}`).join(', ');
+          showGhFormMsg(`Репозиторий ${owner}/${repo} не найден. Ключу доступны закрытые: ${names}`, false);
+          return;
+        } else {
+          showGhFormMsg(`Репозиторий ${owner}/${repo} не найден или у ключа нет к нему доступа. Проверьте, что в токене выбран именно ваш закрытый репозиторий и включено Contents: Read and write.`, false);
+          return;
+        }
+      }
+      const realOwner = info?.owner?.login || owner;
+      const realRepo = info?.name || repo;
+      ghCfg = { owner: realOwner, repo: realRepo, encrypted: Boolean(pass) };
       ghToken = token;
       ghPass = pass;
       writeStore(GHKEY, ghCfg);
@@ -3543,7 +3597,7 @@ textarea{min-height:80px;resize:vertical}
       closeGhModal();
       renderGhMenu();
       setTopMenu(true);
-      showGhMsg(`Подключён закрытый репозиторий ${owner}/${repo}`);
+      showGhMsg(`Подключён закрытый репозиторий ${realOwner}/${realRepo}`);
     } catch (err) {
       showGhFormMsg(formatGhError(err, 'Не удалось проверить репозиторий'), false);
     } finally {
