@@ -68,7 +68,7 @@ h1{
   background:#16a34a;box-shadow:0 0 0 2px rgba(255,255,255,.92);
 }
 .top-menu{
-  display:none;position:absolute;right:0;top:calc(100% + 10px);width:min(348px,calc(100vw - 32px));z-index:25;
+  display:none;position:absolute;right:0;top:calc(100% + 10px);width:min(348px,calc(100vw - 32px));max-height:calc(100dvh - 88px);overflow:auto;z-index:25;
   padding:14px;border-radius:24px;transform-origin:top right;
   background:linear-gradient(160deg,rgba(255,255,255,.96),rgba(249,243,255,.93));
   backdrop-filter:blur(30px) saturate(190%);-webkit-backdrop-filter:blur(30px) saturate(190%);
@@ -103,6 +103,16 @@ h1{
 .tm-msg.show{display:block}
 .tm-msg.ok{background:rgba(22,163,74,.14);color:#0a5424}
 .tm-msg.err{background:rgba(218,48,68,.12);color:#8a1020}
+.tm-btn-pri{width:100%;padding:11px 12px;border-radius:14px;font-size:.86rem;font-weight:700;color:#fff;border:0;background:linear-gradient(165deg,#8a52e0,#5b2bb0 60%,#451f90);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.40),0 10px 18px -8px rgba(75,36,136,.52)}
+.tm-fold>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:.86rem;font-weight:700;color:var(--ink2);padding:2px 0}
+.tm-fold>summary::-webkit-details-marker{display:none}
+.tm-fold>summary::after{content:"▾";font-size:.85rem;transition:transform .2s ease}
+.tm-fold[open]>summary{margin-bottom:10px;color:var(--ink)}
+.tm-fold[open]>summary::after{transform:rotate(180deg)}
+.gh-steps{margin:0;padding-left:18px;font-size:.81rem;line-height:1.45;color:var(--ink2)}
+.gh-steps li{margin-bottom:6px}
+.gh-steps code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.78rem;padding:1px 5px;border-radius:6px;background:rgba(91,43,176,.09);color:var(--ink)}
+.gh-hint{margin:6px 0 0;font-size:.76rem;line-height:1.35;color:var(--ink3)}
 .gsi-material-button{
   -moz-user-select:none;-webkit-user-select:none;-ms-user-select:none;-webkit-appearance:none;
   background-color:#fff;background-image:none;border:1px solid #747775;border-radius:20px;
@@ -518,67 +528,93 @@ textarea{min-height:80px;resize:vertical}
   <header>
     <h1>Моя фотостудия</h1>
     <div class="menu-wrap" id="menuWrap">
-      <button class="glass bk-btn" id="bkBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Резервная копия и Google Диск" title="Резервная копия и Google Диск">
+      <button class="glass bk-btn" id="bkBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Резервная копия и облако" title="Резервная копия и облако">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M6.5 19h11a4.5 4.5 0 0 0 .9-8.9A5.5 5.5 0 0 0 7.7 8.4 4 4 0 0 0 6.5 19Z"/>
           <path d="M12 11v5m0 0-2-2m2 2 2-2"/>
         </svg>
       </button>
-      <div class="top-menu" id="topMenu" role="dialog" aria-label="Резервная копия и Google Диск">
+      <div class="top-menu" id="topMenu" role="dialog" aria-label="Резервная копия и облако">
         <div class="tm-hd">
-          <div class="tm-title">Google Диск</div>
-          <span class="tm-badge off" id="gd-badge">Не подключён</span>
+          <div class="tm-title">GitHub (Приватный)</div>
+          <span class="tm-badge off" id="gh-badge">Не настроен</span>
         </div>
-        <div id="gd-checking" class="tm-note hide">Восстановление подключения…</div>
-        <div id="gd-signed-out">
-          <div id="gd-resume-box" class="hide">
-            <div class="tm-user">
-              <span id="gd-resume-user"></span>
-              <button type="button" class="tm-link" id="gd-resume-out">Выйти</button>
-            </div>
-            <p class="tm-note">Браузер сбросил временный ключ доступа после обновления страницы. Нажмите кнопку ниже, чтобы продолжить работу с папкой «<span id="gd-resume-path">Мой диск</span>».</p>
-            <button type="button" class="btn tm-resume" id="gd-resume">Восстановить подключение</button>
-          </div>
-          <div id="gd-fresh-box">
-            <p class="tm-note">Подключите Google Диск, чтобы выбрать папку, сохранять копию с перезаписью файла и загружать её обратно.</p>
-          </div>
-          <p class="tm-warn hide" id="gd-file-warn">При открытии как локальный файл вход в Google недоступен — откройте страницу по веб-ссылке или используйте локальную копию ниже.</p>
-          <button type="button" class="gsi-material-button" id="gd-signin">
-            <div class="gsi-material-button-state"></div>
-            <div class="gsi-material-button-content-wrapper">
-              <div class="gsi-material-button-icon">
-                <svg version="1.1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" style="display:block">
-                  <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"></path>
-                  <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"></path>
-                  <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"></path>
-                  <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"></path>
-                  <path fill="none" d="M0 0h48v48H0z"></path>
-                </svg>
-              </div>
-              <span class="gsi-material-button-contents">Sign in with Google</span>
-            </div>
-          </button>
+        <div id="gh-off">
+          <p class="tm-note">Сохраняйте и переносите базу между устройствами через ваш личный закрытый (Private) репозиторий на GitHub.</p>
+          <button type="button" class="btn tm-btn-pri" id="gh-setup">Подключить закрытый GitHub</button>
         </div>
-        <div id="gd-signed-in" class="hide">
-          <div class="tm-user">
-            <span id="gd-user"></span>
-            <button type="button" class="tm-link" id="gd-out">Выйти</button>
-          </div>
+        <div id="gh-on" class="hide">
           <div class="tm-path">
-            <div class="tm-path-l">Папка сохранения</div>
-            <div class="tm-path-v" id="gd-path">Мой диск</div>
-            <div class="tm-path-f">Файл: photostudio-backup.json</div>
-            <button type="button" class="btn tm-pick" id="gd-pick">Выбрать папку на Диске</button>
+            <div class="tm-path-l">Закрытый репозиторий</div>
+            <div class="tm-path-v" id="gh-repo-lbl"></div>
+            <div class="tm-path-f" id="gh-file-lbl">Файл: photostudio-backup.json</div>
+            <button type="button" class="btn tm-pick" id="gh-edit">Настройки и ключ</button>
           </div>
           <div class="tm-acts">
-            <button type="button" class="btn ok" id="gd-export">Экспорт</button>
-            <button type="button" class="btn" id="gd-import">Импорт</button>
+            <button type="button" class="btn ok" id="gh-export">Экспорт</button>
+            <button type="button" class="btn" id="gh-import">Импорт</button>
           </div>
-          <button type="button" class="btn tm-regrant hide" id="gd-regrant">Выдать полный доступ к Диску</button>
         </div>
-        <div class="tm-msg" id="gd-msg" role="status" aria-live="polite"></div>
+        <div class="tm-msg" id="gh-msg" role="status" aria-live="polite"></div>
+
         <div class="tm-sep"></div>
         <button type="button" class="btn tm-local" id="openLocalBk">Локальный файл / текст</button>
+
+        <div class="tm-sep"></div>
+        <details class="tm-fold" id="gd-fold">
+          <summary>
+            <span>Google Диск</span>
+            <span class="tm-badge off" id="gd-badge">Не подключён</span>
+          </summary>
+          <div id="gd-checking" class="tm-note hide">Восстановление подключения…</div>
+          <div id="gd-signed-out">
+            <div id="gd-resume-box" class="hide">
+              <div class="tm-user">
+                <span id="gd-resume-user"></span>
+                <button type="button" class="tm-link" id="gd-resume-out">Выйти</button>
+              </div>
+              <p class="tm-note">Браузер сбросил временный ключ доступа после обновления страницы. Нажмите кнопку ниже, чтобы продолжить работу с папкой «<span id="gd-resume-path">Мой диск</span>».</p>
+              <button type="button" class="btn tm-resume" id="gd-resume">Восстановить подключение</button>
+            </div>
+            <div id="gd-fresh-box">
+              <p class="tm-note">Подключите Google Диск, чтобы выбрать папку, сохранять копию с перезаписью файла и загружать её обратно.</p>
+            </div>
+            <p class="tm-warn hide" id="gd-file-warn">При открытии как локальный файл вход в Google недоступен — откройте страницу по веб-ссылке или используйте локальную копию выше.</p>
+            <button type="button" class="gsi-material-button" id="gd-signin">
+              <div class="gsi-material-button-state"></div>
+              <div class="gsi-material-button-content-wrapper">
+                <div class="gsi-material-button-icon">
+                  <svg version="1.1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" style="display:block">
+                    <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"></path>
+                    <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"></path>
+                    <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"></path>
+                    <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"></path>
+                    <path fill="none" d="M0 0h48v48H0z"></path>
+                  </svg>
+                </div>
+                <span class="gsi-material-button-contents">Sign in with Google</span>
+              </div>
+            </button>
+          </div>
+          <div id="gd-signed-in" class="hide">
+            <div class="tm-user">
+              <span id="gd-user"></span>
+              <button type="button" class="tm-link" id="gd-out">Выйти</button>
+            </div>
+            <div class="tm-path">
+              <div class="tm-path-l">Папка сохранения</div>
+              <div class="tm-path-v" id="gd-path">Мой диск</div>
+              <div class="tm-path-f">Файл: photostudio-backup.json</div>
+              <button type="button" class="btn tm-pick" id="gd-pick">Выбрать папку на Диске</button>
+            </div>
+            <div class="tm-acts">
+              <button type="button" class="btn ok" id="gd-export">Экспорт</button>
+              <button type="button" class="btn" id="gd-import">Импорт</button>
+            </div>
+            <button type="button" class="btn tm-regrant hide" id="gd-regrant">Выдать полный доступ к Диску</button>
+          </div>
+          <div class="tm-msg" id="gd-msg" role="status" aria-live="polite"></div>
+        </details>
       </div>
     </div>
   </header>
@@ -808,6 +844,38 @@ textarea{min-height:80px;resize:vertical}
   </div>
 </div>
 
+<!-- Шторка настройки закрытого GitHub-репозитория -->
+<div class="ov" id="ghov" aria-hidden="true">
+  <form class="sheet" id="gh-form" role="dialog" aria-modal="true" aria-labelledby="ght">
+    <h3 id="ght">Закрытый GitHub</h3>
+    <div class="bk-sec">
+      <h4>Как создать хранилище за 2 минуты</h4>
+      <ol class="gh-steps">
+        <li>Создайте <b>новый закрытый (Private)</b> репозиторий на <code>github.com/new</code>, например <code>photostudio-backup</code> (обязательно выберите <b>Private</b>!).</li>
+        <li>Откройте <code>github.com/settings/personal-access-tokens/new</code> (раздел Fine-grained tokens).</li>
+        <li>В <b>Repository access</b> выберите <code>Only select repositories</code> → ваш закрытый репозиторий <code>photostudio-backup</code>.</li>
+        <li>В <b>Permissions → Repository permissions → Contents</b> выберите <code>Read and write</code>, нажмите <b>Generate token</b> и вставьте ключ ниже.</li>
+      </ol>
+    </div>
+    <label for="gh-owner">Логин GitHub</label>
+    <input id="gh-owner" required maxlength="80" autocomplete="off" placeholder="ShenFRush">
+    <label for="gh-repo">Закрытый репозиторий (Private)</label>
+    <input id="gh-repo" required maxlength="100" autocomplete="off" placeholder="photostudio-backup">
+    <label for="gh-token">Ключ доступа (Fine-grained token)</label>
+    <input id="gh-token" type="password" autocomplete="off" placeholder="github_pat_...">
+    <p class="gh-hint">Ключ хранится только в памяти этого браузера на вашем устройстве. Приложение проверяет перед отправкой, что репозиторий действительно Private.</p>
+    <label for="gh-pass">Пароль шифрования (необязательно)</label>
+    <input id="gh-pass" type="password" autocomplete="off" placeholder="Оставьте пустым, если не нужно">
+    <p class="gh-hint">Если задать пароль, данные дополнительно шифруются на телефоне перед отправкой. Если забудете пароль — расшифровать копию не получится.</p>
+    <div class="bk-msg" id="gh-form-msg" role="status" aria-live="polite"></div>
+    <div class="fa">
+      <button class="btn del hide" type="button" id="gh-disconnect">Удалить ключ</button>
+      <button class="btn" type="button" id="gh-cancel">Отмена</button>
+      <button class="btn ok" type="submit" id="gh-save">Проверить и сохранить</button>
+    </div>
+  </form>
+</div>
+
 <script>
 (() => {
   /* ===== Константы и состояние ===== */
@@ -815,6 +883,8 @@ textarea{min-height:80px;resize:vertical}
   const LKEY = 'photostudio.leads.v1';
   const PKEY = 'photostudio.period';
   const GDKEY = 'photostudio.gdrive';
+  const GHKEY = 'photostudio.github.v1';
+  const GHTOKENKEY = 'photostudio.github.token';
   const GD_FILE_NAME = 'photostudio-backup.json';
   const REQUIRED_DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive';
   const SCOPES = [
@@ -902,7 +972,13 @@ textarea{min-height:80px;resize:vertical}
     lRemindTxt: $('l-remind-txt'), lRemindClr: $('l-remind-clr'), lCal: $('l-cal'),
     lNote: $('l-note'), lcancel: $('lcancel'),
     bkBtn: $('bkBtn'), menuWrap: $('menuWrap'), topMenu: $('topMenu'), openLocalBk: $('openLocalBk'),
-    gdBadge: $('gd-badge'), gdChecking: $('gd-checking'), gdSignedOut: $('gd-signed-out'),
+    ghBadge: $('gh-badge'), ghOff: $('gh-off'), ghOn: $('gh-on'), ghSetup: $('gh-setup'),
+    ghRepoLbl: $('gh-repo-lbl'), ghFileLbl: $('gh-file-lbl'), ghEdit: $('gh-edit'),
+    ghExport: $('gh-export'), ghImport: $('gh-import'), ghMsg: $('gh-msg'),
+    ghov: $('ghov'), ghForm: $('gh-form'), ghOwner: $('gh-owner'), ghRepo: $('gh-repo'),
+    ghToken: $('gh-token'), ghPass: $('gh-pass'), ghFormMsg: $('gh-form-msg'),
+    ghDisconnect: $('gh-disconnect'), ghCancel: $('gh-cancel'), ghSave: $('gh-save'),
+    gdFold: $('gd-fold'), gdBadge: $('gd-badge'), gdChecking: $('gd-checking'), gdSignedOut: $('gd-signed-out'),
     gdResumeBox: $('gd-resume-box'), gdResumeUser: $('gd-resume-user'), gdResumeOut: $('gd-resume-out'),
     gdResumePath: $('gd-resume-path'), gdResume: $('gd-resume'), gdFreshBox: $('gd-fresh-box'),
     gdFileWarn: $('gd-file-warn'), gdSignin: $('gd-signin'), gdSignedIn: $('gd-signed-in'),
@@ -1369,7 +1445,7 @@ textarea{min-height:80px;resize:vertical}
 
   /* ===== Блокировка фона, шторки и поля форм ===== */
   let lockY = 0, locked = false;
-  const hasOpenModal = () => el.ov.classList.contains('open') || el.lov.classList.contains('open') || el.dov.classList.contains('open') || el.bov.classList.contains('open') || el.fov.classList.contains('open');
+  const hasOpenModal = () => el.ov.classList.contains('open') || el.lov.classList.contains('open') || el.dov.classList.contains('open') || el.bov.classList.contains('open') || el.fov.classList.contains('open') || el.ghov.classList.contains('open');
 
   const syncLock = () => {
     const any = hasOpenModal(), st = document.body.style;
@@ -1712,6 +1788,354 @@ textarea{min-height:80px;resize:vertical}
     }
   };
 
+  /* ===== Закрытый GitHub-репозиторий для резервной копии ===== */
+  let ghCfg = readStore(
+    GHKEY,
+    c => c && typeof c.owner === 'string' && typeof c.repo === 'string',
+    () => ({ owner: 'ShenFRush', repo: 'photostudio-backup' })
+  );
+  let ghToken = (() => { try { return localStorage.getItem(GHTOKENKEY) || ''; } catch { return ''; } })();
+  let ghPass = '';
+  let ghBusy = false;
+
+  const updateCloudDot = () => {
+    const gdOn = !gdChecking && !gdNeedsAuth && !!gdToken;
+    const ghOn = Boolean(ghCfg.owner && ghCfg.repo && ghToken);
+    el.bkBtn.classList.toggle('is-on', gdOn || ghOn);
+  };
+
+  const showGhMsg = (text, ok = true) => {
+    if (!text) { el.ghMsg.className = 'tm-msg'; el.ghMsg.textContent = ''; return; }
+    el.ghMsg.textContent = text;
+    el.ghMsg.className = `tm-msg show ${ok ? 'ok' : 'err'}`;
+  };
+
+  const showGhFormMsg = (text, ok = true) => {
+    if (!text) { el.ghFormMsg.className = 'bk-msg'; el.ghFormMsg.textContent = ''; return; }
+    el.ghFormMsg.textContent = text;
+    el.ghFormMsg.className = `bk-msg show ${ok ? 'ok' : 'err'}`;
+  };
+
+  const renderGhMenu = () => {
+    const ready = Boolean(ghCfg.owner && ghCfg.repo && ghToken);
+    el.ghBadge.textContent = ready ? 'Private ✓' : 'Не настроен';
+    el.ghBadge.classList.toggle('off', !ready);
+    el.ghOff.classList.toggle('hide', ready);
+    el.ghOn.classList.toggle('hide', !ready);
+    if (ready) {
+      el.ghRepoLbl.textContent = `${ghCfg.owner}/${ghCfg.repo}`;
+      el.ghFileLbl.textContent = (ghPass || ghCfg.encrypted) ? `Файл: ${GD_FILE_NAME} · шифр вкл.` : `Файл: ${GD_FILE_NAME}`;
+    }
+    el.ghExport.disabled = ghBusy;
+    el.ghImport.disabled = ghBusy;
+    el.ghEdit.disabled = ghBusy;
+    updateCloudDot();
+  };
+
+  const openGhModal = () => {
+    setTopMenu(false);
+    el.ghOwner.value = ghCfg.owner || 'ShenFRush';
+    el.ghRepo.value = ghCfg.repo || 'photostudio-backup';
+    el.ghToken.value = ghToken || '';
+    el.ghPass.value = ghPass || '';
+    el.ghDisconnect.classList.toggle('hide', !ghToken);
+    showGhFormMsg('');
+    setModal(el.ghov, true, ghToken ? null : el.ghToken);
+  };
+  const closeGhModal = () => setModal(el.ghov, false);
+
+  const toBase64Utf8 = str => {
+    const bytes = new TextEncoder().encode(str);
+    let bin = '';
+    for (let i = 0; i < bytes.length; i += 0x8000) {
+      bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+    }
+    return btoa(bin);
+  };
+  const fromBase64Utf8 = b64 => {
+    const bin = atob(String(b64 || '').replace(/\s+/g, ''));
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new TextDecoder().decode(bytes);
+  };
+  const bytesToB64 = bytes => {
+    let bin = '';
+    for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+    return btoa(bin);
+  };
+  const b64ToBytes = b64 => {
+    const bin = atob(String(b64 || '').replace(/\s+/g, ''));
+    const out = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  };
+  const deriveAesKey = async (password, salt, usage) => {
+    const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveKey']);
+    return crypto.subtle.deriveKey(
+      { name: 'PBKDF2', salt, iterations: 150000, hash: 'SHA-256' },
+      base,
+      { name: 'AES-GCM', length: 256 },
+      false,
+      [usage]
+    );
+  };
+  const encryptTextWithPassword = async (plain, password) => {
+    if (!crypto?.subtle) throw new Error('CRYPTO_UNAVAILABLE');
+    const salt = crypto.getRandomValues(new Uint8Array(16));
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const key = await deriveAesKey(password, salt, 'encrypt');
+    const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(plain)));
+    return JSON.stringify({
+      app: 'photostudio-encrypted',
+      v: 1,
+      alg: 'AES-GCM',
+      salt: bytesToB64(salt),
+      iv: bytesToB64(iv),
+      data: bytesToB64(ct)
+    });
+  };
+  const decryptTextWithPassword = async (payload, password) => {
+    if (!crypto?.subtle) throw new Error('CRYPTO_UNAVAILABLE');
+    const salt = b64ToBytes(payload.salt);
+    const iv = b64ToBytes(payload.iv);
+    const ct = b64ToBytes(payload.data);
+    const key = await deriveAesKey(password, salt, 'decrypt');
+    const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, ct);
+    return new TextDecoder().decode(pt);
+  };
+
+  const ghRequest = async (path, opts = {}) => {
+    const ctrl = typeof AbortController === 'function' ? new AbortController() : null;
+    const timer = ctrl ? setTimeout(() => ctrl.abort(), 25000) : 0;
+    try {
+      const headers = new Headers(opts.headers || {});
+      headers.set('Accept', 'application/vnd.github+json');
+      headers.set('X-GitHub-Api-Version', '2022-11-28');
+      if (opts.token || ghToken) headers.set('Authorization', `Bearer ${opts.token || ghToken}`);
+      const res = await fetch(`https://api.github.com${path}`, {
+        ...opts,
+        headers,
+        cache: 'no-store',
+        signal: ctrl?.signal
+      });
+      let data = null;
+      try { data = await res.json(); } catch {}
+      if (!res.ok) {
+        const err = new Error(data?.message || `HTTP ${res.status}`);
+        err.status = res.status;
+        throw err;
+      }
+      return data;
+    } catch (err) {
+      if (err?.name === 'AbortError') {
+        const te = new Error('GitHub долго не отвечает — проверьте интернет');
+        te.isTimeout = true;
+        throw te;
+      }
+      throw err;
+    } finally {
+      if (timer) clearTimeout(timer);
+    }
+  };
+
+  const verifyPrivateRepo = async (owner, repo, token) => {
+    const info = await ghRequest(`/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}`, { token });
+    if (!info || info.private !== true) {
+      const err = new Error(`Репозиторий ${owner}/${repo} публичный! Для защиты данных выберите или создайте закрытый (Private) репозиторий.`);
+      err.isPublicRepo = true;
+      throw err;
+    }
+    return info;
+  };
+
+  const formatGhError = (err, fallback) => {
+    if (!err) return fallback;
+    if (err.isPublicRepo || err.isTimeout) return err.message;
+    if (err.status === 401) return 'Неверный или истёкший ключ доступа GitHub (401). Обновите ключ в настройках.';
+    if (err.status === 403) return 'Недостаточно прав у ключа доступа (нужно Contents: Read and write) или превышен лимит запросов.';
+    if (err.status === 404) return 'Репозиторий не найден или у ключа нет к нему доступа (404). Проверьте логин, название и настройки токена.';
+    if (err.status === 409) return 'Конфликт версии файла на GitHub — нажмите «Экспорт» ещё раз.';
+    return err.message ? `${fallback}: ${err.message}` : fallback;
+  };
+
+  const writeGhBackupFile = async (owner, repo, existingSha) => {
+    let payloadText = backupJson();
+    if (ghPass) payloadText = await encryptTextWithPassword(payloadText, ghPass);
+    const body = {
+      message: `Резервная копия фотостудии (${new Date().toISOString().slice(0, 16).replace('T', ' ')})`,
+      content: toBase64Utf8(payloadText),
+      ...(existingSha ? { sha: existingSha } : {})
+    };
+    return ghRequest(`/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/${encodeURIComponent(GD_FILE_NAME)}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    });
+  };
+
+  const ghExportBackup = async () => {
+    if (ghBusy) return;
+    if (!ghToken || !ghCfg.owner || !ghCfg.repo) { openGhModal(); return; }
+    if (ghCfg.encrypted && !ghPass) {
+      showGhMsg('Включено шифрование — введите пароль в «Настройки и ключ» перед экспортом', false);
+      return;
+    }
+    ghBusy = true;
+    renderGhMenu();
+    let settled = false;
+    showGhMsg('Проверка закрытого репозитория…');
+    try {
+      const { owner, repo } = ghCfg;
+      await verifyPrivateRepo(owner, repo, ghToken);
+      showGhMsg('Поиск файла в репозитории…');
+      let existing = null;
+      try {
+        existing = await ghRequest(`/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/${encodeURIComponent(GD_FILE_NAME)}?t=${Date.now()}`);
+      } catch (err) {
+        if (err.status !== 404) throw err;
+      }
+      if (existing?.sha) {
+        showGhMsg('');
+        settled = true;
+        setTopMenu(false);
+        openConfirm({
+          title: 'Перезаписать файл на GitHub?',
+          text: `Обновить «${GD_FILE_NAME}» в закрытом репозитории ${owner}/${repo} (съёмок: ${items.length}, лидов: ${leads.length})?`,
+          okText: 'Перезаписать',
+          danger: false,
+          onCancel: () => { showGhMsg(''); },
+          onConfirm: async () => {
+            ghBusy = true;
+            renderGhMenu();
+            showGhMsg('Сохранение на GitHub…');
+            let okDone = false;
+            try {
+              await writeGhBackupFile(owner, repo, existing.sha);
+              setTopMenu(true);
+              showGhMsg(`Сохранено в закрытый репозиторий ${owner}/${repo}`);
+              okDone = true;
+            } catch (err) {
+              setTopMenu(true);
+              showGhMsg(formatGhError(err, 'Не удалось сохранить копию на GitHub'), false);
+              okDone = true;
+            } finally {
+              ghBusy = false;
+              if (!okDone) showGhMsg('');
+              renderGhMenu();
+            }
+          }
+        });
+      } else {
+        showGhMsg('Сохранение на GitHub…');
+        await writeGhBackupFile(owner, repo, null);
+        showGhMsg(`Сохранено в закрытый репозиторий ${owner}/${repo}`);
+        settled = true;
+      }
+    } catch (err) {
+      settled = true;
+      showGhMsg(formatGhError(err, 'Не удалось сохранить копию на GitHub'), false);
+    } finally {
+      ghBusy = false;
+      if (!settled) showGhMsg('');
+      renderGhMenu();
+    }
+  };
+
+  const ghImportBackup = async () => {
+    if (ghBusy) return;
+    if (!ghToken || !ghCfg.owner || !ghCfg.repo) { openGhModal(); return; }
+    ghBusy = true;
+    renderGhMenu();
+    let settled = false;
+    showGhMsg('Проверка закрытого репозитория…');
+    try {
+      const { owner, repo } = ghCfg;
+      await verifyPrivateRepo(owner, repo, ghToken);
+      showGhMsg('Загрузка файла с GitHub…');
+      let fileObj;
+      try {
+        fileObj = await ghRequest(`/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/${encodeURIComponent(GD_FILE_NAME)}?t=${Date.now()}`);
+      } catch (err) {
+        if (err.status === 404) {
+          showGhMsg(`В репозитории ${owner}/${repo} пока нет файла ${GD_FILE_NAME}`, false);
+          settled = true;
+          return;
+        }
+        throw err;
+      }
+      let rawB64 = fileObj?.content;
+      if (!rawB64 && fileObj?.sha) {
+        const blob = await ghRequest(`/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/git/blobs/${encodeURIComponent(fileObj.sha)}`);
+        rawB64 = blob?.content;
+      }
+      if (!rawB64) {
+        showGhMsg('Файл копии на GitHub пуст', false);
+        settled = true;
+        return;
+      }
+      let data;
+      try { data = JSON.parse(fromBase64Utf8(rawB64)); } catch {
+        showGhMsg('Не удалось прочитать файл копии на GitHub', false);
+        settled = true;
+        return;
+      }
+      if (data && data.app === 'photostudio-encrypted') {
+        if (!ghPass) {
+          showGhMsg('Файл зашифрован — введите пароль шифрования в «Настройки и ключ» и повторите импорт', false);
+          settled = true;
+          return;
+        }
+        try {
+          data = JSON.parse(await decryptTextWithPassword(data, ghPass));
+        } catch {
+          showGhMsg('Неверный пароль шифрования или файл повреждён', false);
+          settled = true;
+          return;
+        }
+      }
+      if (!data || typeof data !== 'object' || (!Array.isArray(data.items) && !Array.isArray(data.leads))) {
+        showGhMsg('Файл на GitHub не похож на копию фотостудии', false);
+        settled = true;
+        return;
+      }
+      const nextItems = (Array.isArray(data.items) ? data.items : []).map(sanitizeItem).filter(Boolean);
+      const nextLeads = (Array.isArray(data.leads) ? data.leads : []).map(sanitizeLead).filter(Boolean);
+      showGhMsg('');
+      settled = true;
+      setTopMenu(false);
+      openConfirm({
+        title: 'Загрузить из GitHub?',
+        text: `В закрытом репозитории найдено: съёмок — ${nextItems.length}, лидов — ${nextLeads.length}. Текущие записи на устройстве будут заменены.`,
+        okText: 'Импортировать',
+        danger: false,
+        onCancel: () => { showGhMsg(''); },
+        onConfirm: () => {
+          items = nextItems;
+          leads = nextLeads;
+          if (data.period && data.period.k in PERIOD_NAMES) {
+            period = data.period;
+            writeStore(PKEY, period);
+            syncPeriodUI();
+          }
+          openIds = {};
+          openState = {};
+          writeStore(KEY, items);
+          writeStore(LKEY, leads);
+          render();
+          setTopMenu(true);
+          showGhMsg(`Импортировано из GitHub: съёмок — ${items.length}, лидов — ${leads.length}`);
+        }
+      });
+    } catch (err) {
+      settled = true;
+      showGhMsg(formatGhError(err, 'Не удалось загрузить копию с GitHub'), false);
+    } finally {
+      ghBusy = false;
+      if (!settled) showGhMsg('');
+      renderGhMenu();
+    }
+  };
+
   /* ===== Всплывающее меню, Google Sign-In и Google Drive ===== */
   let gdFolder = readStore(GDKEY, f => f && typeof f.id === 'string' && typeof f.path === 'string', () => ({ id: 'root', path: 'Мой диск' }));
   let gdChecking = true;
@@ -1740,7 +2164,7 @@ textarea{min-height:80px;resize:vertical}
   const renderDriveMenu = () => {
     const authed = !gdChecking && !gdNeedsAuth && !!gdToken;
     const hasSavedUser = !gdChecking && !authed && gdHasSession && !!gdUser;
-    el.bkBtn.classList.toggle('is-on', authed);
+    updateCloudDot();
     el.gdBadge.textContent = gdChecking ? 'Проверка…' : (authed ? 'Подключён' : (hasSavedUser ? 'Обновить' : 'Не подключён'));
     el.gdBadge.classList.toggle('off', !authed);
     el.gdChecking.classList.toggle('hide', !gdChecking);
@@ -3082,6 +3506,50 @@ textarea{min-height:80px;resize:vertical}
 
   el.bkBtn.addEventListener('click', () => setTopMenu(!el.topMenu.classList.contains('open')));
   el.openLocalBk.addEventListener('click', () => { setTopMenu(false); openBackup(); });
+  el.ghSetup.addEventListener('click', openGhModal);
+  el.ghEdit.addEventListener('click', openGhModal);
+  el.ghExport.addEventListener('click', ghExportBackup);
+  el.ghImport.addEventListener('click', ghImportBackup);
+  el.ghCancel.addEventListener('click', closeGhModal);
+  el.ghov.addEventListener('click', e => { if (e.target === el.ghov) closeGhModal(); });
+  el.ghDisconnect.addEventListener('click', () => {
+    ghToken = '';
+    ghPass = '';
+    try { localStorage.removeItem(GHTOKENKEY); } catch {}
+    closeGhModal();
+    renderGhMenu();
+    setTopMenu(true);
+    showGhMsg('Ключ доступа удалён с устройства');
+  });
+  el.ghForm.addEventListener('submit', async e => {
+    e.preventDefault();
+    const owner = el.ghOwner.value.trim();
+    const repo = el.ghRepo.value.trim();
+    const token = el.ghToken.value.trim();
+    const pass = el.ghPass.value;
+    if (!owner || !repo || !token) {
+      showGhFormMsg('Заполните логин, название закрытого репозитория и ключ доступа', false);
+      return;
+    }
+    el.ghSave.disabled = true;
+    showGhFormMsg('Проверка закрытого репозитория…');
+    try {
+      await verifyPrivateRepo(owner, repo, token);
+      ghCfg = { owner, repo, encrypted: Boolean(pass) };
+      ghToken = token;
+      ghPass = pass;
+      writeStore(GHKEY, ghCfg);
+      try { localStorage.setItem(GHTOKENKEY, token); } catch {}
+      closeGhModal();
+      renderGhMenu();
+      setTopMenu(true);
+      showGhMsg(`Подключён закрытый репозиторий ${owner}/${repo}`);
+    } catch (err) {
+      showGhFormMsg(formatGhError(err, 'Не удалось проверить репозиторий'), false);
+    } finally {
+      el.ghSave.disabled = false;
+    }
+  });
   el.gdSignin.addEventListener('click', () => gdSignIn({ mode: 'popup', forceConsent: true }));
   el.gdResume.addEventListener('click', () => gdSignIn({ mode: 'refresh', forceConsent: false }));
   el.gdResumeOut.addEventListener('click', gdSignOut);
@@ -3155,7 +3623,7 @@ textarea{min-height:80px;resize:vertical}
     if (el.topMenu.classList.contains('open')) { setTopMenu(false); return; }
     if (el.dd.classList.contains('open')) { setDD(false); return; }
     if (el.cal.classList.contains('open') || fDateCal.isOpen() || lDateCal.isOpen()) { closeAllCals(); return; }
-    closeForm(); closeDel(); closeLead(); closeBackup(); closeFolders();
+    closeForm(); closeDel(); closeLead(); closeBackup(); closeFolders(); closeGhModal();
   });
 
   window.addEventListener('scroll', () => {
@@ -3177,6 +3645,7 @@ textarea{min-height:80px;resize:vertical}
   }, { passive: true }));
 
   document.querySelectorAll('.sheet').forEach(enableSwipe);
+  renderGhMenu();
   syncPeriodUI();
   syncTabs();
   render();
